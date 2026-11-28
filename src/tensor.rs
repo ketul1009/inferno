@@ -4,18 +4,17 @@ use std::fs::File;
 use std::io::{self, Read};
 
 struct Tensor {
-    name: String,
     data: ArrayD<f32>,
 }
 
-pub fn read_tensor(file: &mut File) -> io::Result<Tensor> {
+fn read_tensor(file: &mut File) -> io::Result<Tensor> {
     // Read tensor name.
     let name_len = file.read_u32::<LittleEndian>()? as usize;
 
     let mut name_bytes = vec![0u8; name_len];
     file.read_exact(&mut name_bytes)?;
 
-    let name = String::from_utf8(name_bytes)
+    String::from_utf8(name_bytes)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "invalid UTF-8"))?;
 
     // Read shape.
@@ -48,7 +47,7 @@ pub fn read_tensor(file: &mut File) -> io::Result<Tensor> {
     let data = ArrayD::from_shape_vec(IxDyn(&shape), values)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "invalid tensor shape"))?;
 
-    Ok(Tensor { name, data })
+    Ok(Tensor { data })
 }
 
 pub fn load_weights(path: &str) -> io::Result<(Array2<f32>, ndarray::Array1<f32>)> {

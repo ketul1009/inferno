@@ -2,7 +2,7 @@ mod tensor;
 mod attention;
 
 use tensor::load_weights;
-use attention::{project_qkv, split_qkv, attention_scores, scale_scores, causal_mask, softmax};
+use attention::{project_qkv, split_qkv, attention_scores, scale_scores, causal_mask, softmax, get_heads};
 use ndarray::{Array2};
 use std::io;
 
@@ -37,6 +37,7 @@ fn main() -> io::Result<()> {
     // Softmax
     let attention = softmax(&masked_scores);
 
+    println!("QKV = {:?}", qkv);
     println!("Q = {:?}", q);
     println!("K = {:?}", k);
     println!("V = {:?}", v);
@@ -44,6 +45,8 @@ fn main() -> io::Result<()> {
     println!("Scaled scores = {:?}", scaled_scores);
     println!("Masked scores = {:?}", masked_scores);
     println!("Attention = {:?}", attention);
+
+    get_heads(&q.to_owned(), &k.to_owned(), &v.to_owned(), 2, 2);
 
     Ok(())
 }

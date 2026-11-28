@@ -22,6 +22,29 @@ pub fn split_qkv(
     (q, k, v)
 }
 
+pub fn get_heads(
+    q: &Array2<f32>,
+    k: &Array2<f32>,
+    v: &Array2<f32>,
+    n_heads: usize,
+    hidden_size: usize,
+) {
+    let head_dim = hidden_size / n_heads;
+
+    for head in 0..n_heads {
+        let start = head * head_dim;
+        let end = start + head_dim;
+
+        let q_head = q.slice(s![.., start..end]);
+        let k_head = k.slice(s![.., start..end]);
+        let v_head = v.slice(s![.., start..end]);
+
+        println!("Q Head {head} = {:?}", q_head);
+        println!("K Head {head} = {:?}", k_head);
+        println!("V Head {head} = {:?}", v_head);
+    }
+}
+
 pub fn attention_scores(
     q: &ndarray::ArrayView2<f32>,
     k: &ndarray::ArrayView2<f32>,
